@@ -1,7 +1,7 @@
 from datetime import datetime
 from pathlib import Path
 
-
+# writes persistent logs to assets/system.log
 class AppLogger:
     def __init__(self, log_path: Path | None = None) -> None:
         self.log_path = log_path or Path("assets") / "system.log"

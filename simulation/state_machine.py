@@ -12,13 +12,16 @@ class DeviceState(str, Enum):
 
 
 class DeviceStateMachine:
+    # start the device in IDLE
     def __init__(self) -> None:
         self.state = DeviceState.IDLE
 
+    # switch to a new state
     def transition_to(self, state: DeviceState) -> DeviceState:
         self.state = state
         return self.state
 
+    # define which states are allowed to start from
     def can_start(self) -> bool:
         return self.state in {
             DeviceState.IDLE,

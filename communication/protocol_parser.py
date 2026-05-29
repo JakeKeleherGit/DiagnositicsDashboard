@@ -6,7 +6,7 @@ class ProtocolMessage:
     key: str
     value: str
 
-
+# parses strings into structured messages
 class ProtocolParser:
     @staticmethod
     def parse(line: str) -> ProtocolMessage:

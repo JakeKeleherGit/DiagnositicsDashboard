@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 import random
 
-
+# define Sensor Snapshot, an immutable packet of sensor data sent from simulator to UI
 @dataclass(frozen=True)
 class SensorSnapshot:
     temperature_c: float
@@ -11,7 +11,7 @@ class SensorSnapshot:
     cartridge_loaded: bool
     elapsed_seconds: int
 
-
+# initialize realistic baseline sensor values
 class SensorModel:
     def __init__(self) -> None:
         self.temperature_c = 25.0
@@ -44,6 +44,7 @@ class SensorModel:
         self.current_ma = self._move_toward(self.current_ma, 145.0, 3.0)
         return self._snapshot(elapsed_seconds)
 
+    # adds random values so the dashboard feels alive
     def _snapshot(self, elapsed_seconds: int) -> SensorSnapshot:
         self.voltage_v = 12.0 + random.uniform(-0.08, 0.08)
         return SensorSnapshot(
@@ -55,6 +56,7 @@ class SensorModel:
             elapsed_seconds=elapsed_seconds,
         )
 
+    # adds a move_towad which gradually moves a sensor value toward a target without jumping instantly
     @staticmethod
     def _move_toward(current: float, target: float, max_delta: float) -> float:
         delta = target - current

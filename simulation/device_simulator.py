@@ -6,19 +6,23 @@ from PyQt6.QtCore import QThread, pyqtSignal
 from simulation.sensors import SensorModel, SensorSnapshot
 from simulation.state_machine import DeviceState, DeviceStateMachine
 
-
+# define the simulator thread and its emitted signals
 class DeviceSimulator(QThread):
     sensor_updated = pyqtSignal(object)
     status_updated = pyqtSignal(str)
     log_updated = pyqtSignal(str)
     alert_updated = pyqtSignal(str, str)
 
+    # initialize the thread with _active = False, a state machine, and a sensor model
     def __init__(self) -> None:
         super().__init__()
         self._active = False
         self._state_machine = DeviceStateMachine()
         self._sensors = SensorModel()
 
+    # the threaded loop
+    # marks active, records start time, emits INITIALIZING
+    # then every second computes a new snapshot, emits it, checks alerts, and sleeps
     def run(self) -> None:
         self._active = True
         started_at = time.monotonic()
@@ -41,6 +45,7 @@ class DeviceSimulator(QThread):
     def stop(self) -> None:
         self._active = False
 
+    # fake analzyer lifecycle because we are not hooked up to anything
     def _next_snapshot(self, elapsed: int) -> SensorSnapshot:
         if elapsed < 5:
             return self._sensors.update_warmup(elapsed)
@@ -68,10 +73,13 @@ class DeviceSimulator(QThread):
 
         return self._sensors.update_complete(elapsed)
 
+    # update the internal state and emir the new status to the UI
     def _set_state(self, state: DeviceState) -> None:
         self._state_machine.transition_to(state)
         self.status_updated.emit(state.value)
 
+    # check for alert conditions: missing cartridge, overheating, voltage instability,
+    # and occasional informational calibration messages
     def _check_alerts(self, snapshot: SensorSnapshot) -> None:
         if not snapshot.cartridge_loaded:
             self.alert_updated.emit("warning", "Cartridge missing.")
