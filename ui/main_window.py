@@ -18,15 +18,25 @@ class MainWindow(QMainWindow):
 
         self.logger = AppLogger()
         self.simulator: DeviceSimulator | None = None
+        self.cartridge_loaded = True
+
         self._connect_dashboard()
         self._apply_theme()
         self.dashboard.append_log(self._format_log("Dashboard initialized."))
+        self.dashboard.update_cartridge_status(self.cartridge_loaded)
 
     def _connect_dashboard(self) -> None:
         self.dashboard.start_requested.connect(self.start_device)
         self.dashboard.stop_requested.connect(self.stop_device)
+        self.dashboard.insert_cartridge_requested.connect(self.insert_cartridge)
+        self.dashboard.eject_cartridge_requested.connect(self.eject_cartridge)
 
     def start_device(self) -> None:
+        if not self.cartridge_loaded:
+            self.dashboard.update_alert("warning", "Cannot start: cartridge missing.")
+            self._append_log("WARNING: Start blocked because cartridge is missing.")
+            return
+
         if self.simulator and self.simulator.isRunning():
             return
 
@@ -54,6 +64,23 @@ class MainWindow(QMainWindow):
     def _append_log(self, message: str) -> None:
         self.logger.write(message)
         self.dashboard.append_log(self._format_log(message))
+
+    def insert_cartridge(self) -> None:
+        self.cartridge_loaded = True
+        self.dashboard.update_cartridge_status(True)
+        self.dashboard.update_alert("info", "Cartridge loaded.")
+        self._append_log("Cartridge inserted.")
+
+    def eject_cartridge(self) -> None:
+        if self.simulator and self.simulator.isRunning():
+            self.dashboard.update_alert("warning", "Cannot eject cartridge while test is running.")
+            self._append_log("WARNING: Cartridge eject blocked during actve test.")
+            return
+
+        self.cartridge_loaded = False
+        self.dashboard.update_cartridge_status(False)
+        self.dashboard.update_alert("warning", "Cartridge missing.")
+        self._append_log("Cartridge ejected.")
 
     @staticmethod
     def _format_log(message: str) -> str:

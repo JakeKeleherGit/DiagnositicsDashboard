@@ -2,7 +2,7 @@ from queue import Empty, Queue
 
 from communication.protocol_parser import ProtocolMessage, ProtocolParser
 
-# queue-bacled fake serial layer we can grow later into actual pyserial or loopback communication
+# queue-backed fake serial layer we can grow later into actual pyserial or loopback communication
 class SimulatedSerialHandler:
     def __init__(self) -> None:
         self._rx_queue: Queue[str] = Queue()

@@ -39,6 +39,8 @@ class MetricCard(QFrame):
 class DashboardWidget(QWidget):
     start_requested = pyqtSignal()
     stop_requested = pyqtSignal()
+    insert_cartridge_requested = pyqtSignal()
+    eject_cartridge_requested = pyqtSignal()
 
     def __init__(self) -> None:
         super().__init__()
@@ -110,9 +112,21 @@ class DashboardWidget(QWidget):
         self.start_button.clicked.connect(self.start_requested.emit)
         self.stop_button.clicked.connect(self.stop_requested.emit)
 
+        cartridge_controls = QHBoxLayout()
+
+        self.insert_cartridge_button = QPushButton("Insert Cartridge")
+        self.eject_cartridge_button = QPushButton("Eject Cartridge")
+
+        cartridge_controls.addWidget(self.insert_cartridge_button)
+        cartridge_controls.addWidget(self.eject_cartridge_button)
+
+        self.insert_cartridge_button.clicked.connect(self.insert_cartridge_requested.emit)
+        self.eject_cartridge_button.clicked.connect(self.eject_cartridge_requested.emit)
+
         left_panel = QVBoxLayout()
         left_panel.addWidget(device_panel)
         left_panel.addLayout(controls)
+        left_panel.addLayout(cartridge_controls)
 
         self.alert_label = QLabel("No active alerts")
         self.alert_label.setObjectName("alertInfo")
@@ -167,6 +181,12 @@ class DashboardWidget(QWidget):
         self.current_card.set_value(f"{snapshot.current_ma:.1f} mA")
         self.cartridge_card.set_value("Loaded" if snapshot.cartridge_loaded else "Missing")
         self.graph.update_snapshot(snapshot)
+
+    def update_cartridge_status(self, loaded:bool) -> None:
+        self.cartridge_card.set_value("Loaded" if loaded else "Missing")
+        self.start_button.setEnabled(loaded)
+        self.insert_cartridge_button.setEnabled(not loaded)
+        self.eject_cartridge_button.setEnabled(loaded)
 
     def update_alert(self, level: str, message: str) -> None:
         self.alert_label.setText(message)
