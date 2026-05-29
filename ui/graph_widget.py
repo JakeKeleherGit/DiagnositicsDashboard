@@ -5,7 +5,7 @@ from PyQt6.QtWidgets import QVBoxLayout, QWidget
 
 from simulation.sensors import SensorSnapshot
 
-
+# initialize the graph and circular buffers for time, temperature, and pressure
 class GraphWidget(QWidget):
     def __init__(self, max_points: int = 90) -> None:
         super().__init__()
@@ -16,6 +16,7 @@ class GraphWidget(QWidget):
 
         self._build_ui()
 
+    # builds the pyqtgraph plot, labels, and two colored curves.
     def _build_ui(self) -> None:
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -39,6 +40,7 @@ class GraphWidget(QWidget):
 
         layout.addWidget(self.plot)
 
+    # append the latest sensor values and redraw curves
     def update_snapshot(self, snapshot: SensorSnapshot) -> None:
         self._times.append(snapshot.elapsed_seconds)
         self._temperatures.append(snapshot.temperature_c)
