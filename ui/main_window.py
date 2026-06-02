@@ -84,7 +84,7 @@ class MainWindow(QMainWindow):
 
     @staticmethod
     def _format_log(message: str) -> str:
-        timestamp = datetime.now().strftime("%H:%M:%S")
+        timestamp = datetime.now().strftime("%I:%M:%S %p")
         return f"[{timestamp}] {message}"
 
     def _apply_theme(self) -> None:
