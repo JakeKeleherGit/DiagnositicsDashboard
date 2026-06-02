@@ -170,7 +170,7 @@ class DashboardWidget(QWidget):
         self._update_clock()
 
     def _update_clock(self) -> None:
-        self.clock_label.setText(QTime.currentTime().toString("HH:mm:ss"))
+        self.clock_label.setText(QTime.currentTime().toString("h:mm:ss AP"))
 
     def update_status(self, status: str) -> None:
         self.status_card.set_value(status)
