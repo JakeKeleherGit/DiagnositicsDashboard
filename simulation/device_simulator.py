@@ -5,6 +5,8 @@ from PyQt6.QtCore import QThread, pyqtSignal
 
 from simulation.sensors import SensorModel, SensorSnapshot
 from simulation.state_machine import DeviceState, DeviceStateMachine
+from simulation.assay import phase_for_elapsed
+from simulation.qc import QcEngine
 
 # define the simulator thread and its emitted signals
 class DeviceSimulator(QThread):
@@ -19,6 +21,7 @@ class DeviceSimulator(QThread):
         self._active = False
         self._state_machine = DeviceStateMachine()
         self._sensors = SensorModel()
+        self._qc_engine = QcEngine()
 
     # the threaded loop
     # marks active, records start time, emits INITIALIZING
@@ -35,6 +38,14 @@ class DeviceSimulator(QThread):
             snapshot = self._next_snapshot(elapsed)
 
             self.sensor_updated.emit(snapshot)
+
+            qc_summary = self._qc_engine.evaluate(snapshot)
+
+            #iif any rule fails, show a warning in the dashboard
+            if not qc_summary.passed:
+                failed = ", ".join(result.name for result in qc_summary.failed_results)
+                self.alert_updated.emit("warning", f"QC warning: {failed}")
+
             self._check_alerts(snapshot)
             time.sleep(1)
 
@@ -47,22 +58,25 @@ class DeviceSimulator(QThread):
 
     # fake analzyer lifecycle because we are not hooked up to anything
     def _next_snapshot(self, elapsed: int) -> SensorSnapshot:
+        # figure out which assay phase we are currently in
+        phase = phase_for_elapsed(elapsed)
+
         if elapsed < 5:
-            return self._sensors.update_warmup(elapsed)
+            return self._sensors.update_warmup(elapsed, phase.value)
 
         if elapsed == 5:
             self._set_state(DeviceState.READY)
             self.log_updated.emit("Cartridge detected. Analyzer ready.")
 
         if elapsed < 8:
-            return self._sensors.update_warmup(elapsed)
+            return self._sensors.update_warmup(elapsed, phase.value)
 
         if elapsed == 8:
             self._set_state(DeviceState.RUNNING_TEST)
             self.log_updated.emit("Sample processing started.")
 
         if elapsed < 24:
-            return self._sensors.update_run(elapsed)
+            return self._sensors.update_run(elapsed, phase.value)
 
         if elapsed >= 24 and self._state_machine.state != DeviceState.COMPLETE:
             self._set_state(DeviceState.COMPLETE)
@@ -71,7 +85,7 @@ class DeviceSimulator(QThread):
         if elapsed >= 28:
             self._active = False
 
-        return self._sensors.update_complete(elapsed)
+        return self._sensors.update_complete(elapsed, phase.value)
 
     # update the internal state and emir the new status to the UI
     def _set_state(self, state: DeviceState) -> None:

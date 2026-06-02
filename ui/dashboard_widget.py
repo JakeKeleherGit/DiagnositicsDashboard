@@ -82,6 +82,8 @@ class DashboardWidget(QWidget):
         self.voltage_card = MetricCard("Voltage", "-- V")
         self.current_card = MetricCard("Current", "-- mA")
         self.cartridge_card = MetricCard("Cartridge", "Loaded")
+        # Shows the current phase of the simulated diagnostic assay.
+        self.assay_phase_card = MetricCard("Assay Phase", "IDLE")
 
         metrics = QGridLayout()
         metrics.setSpacing(10)
@@ -93,6 +95,7 @@ class DashboardWidget(QWidget):
                 self.voltage_card,
                 self.current_card,
                 self.cartridge_card,
+                self.assay_phase_card,
             ]
         ):
             metrics.addWidget(card, index // 2, index % 2)
@@ -175,12 +178,14 @@ class DashboardWidget(QWidget):
         self.stop_button.setEnabled(status not in {"IDLE", "COMPLETE", "STOPPED", "ERROR"})
 
     def update_snapshot(self, snapshot: SensorSnapshot) -> None:
+        self.assay_phase_card.set_value(snapshot.assay_phase)
         self.temperature_card.set_value(f"{snapshot.temperature_c:.2f} C")
         self.pressure_card.set_value(f"{snapshot.pressure_psi:.2f} PSI")
         self.voltage_card.set_value(f"{snapshot.voltage_v:.2f} V")
         self.current_card.set_value(f"{snapshot.current_ma:.1f} mA")
         self.cartridge_card.set_value("Loaded" if snapshot.cartridge_loaded else "Missing")
         self.graph.update_snapshot(snapshot)
+        
 
     def update_cartridge_status(self, loaded:bool) -> None:
         self.cartridge_card.set_value("Loaded" if loaded else "Missing")

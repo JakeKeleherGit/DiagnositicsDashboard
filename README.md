@@ -2,12 +2,26 @@
 
 Simulated diagnostic device dashboard for a cartridge-based analyzer. The app is built as a PyQt6 desktop UI with a threaded device simulator, live sensor telemetry, state updates, alerts, graphing, and persistent logs.
 
-## Run
+
+# Remember to install dependencies
+```bash
+pip install -r requirements.txt
+```
+
+## Run for mac
 
 ```bash
 source venv/bin/activate
 python main.py
 ```
+
+## Run for windows
+```bash
+py -m venv venv
+venv\Scripts\activate
+python main.py
+```
+
 
 ## Current Features
 
