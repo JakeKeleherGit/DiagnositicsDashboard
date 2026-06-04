@@ -39,6 +39,21 @@ class QcEngine:
     
     def _temperature_rule(self, snapshot: SensorSnapshot) -> QcRuleResult:
         # diagnostic instruments often need a tight temperature range.
+        # during warmup, the analyzer is allowed to be below operating temp, \
+        # but once the assay starts, the temperature should be stable in the expected range. 
+        # A failed temperature check could indicate a heater failure, a broken sensor, or an 
+        # extreme ambient temperature.
+
+        if snapshot.assay_phase in {"WARMUP", "CARTRIDGE_CHECK"}:
+            passed = snapshot.temperature_c < 39
+
+            return QcRuleResult(
+                name="Temperature",
+                passed=passed,
+                detail=f"{snapshot.temperature_c:.2f} C during {snapshot.assay_phase}",
+            )
+
+        # during active phases, temp must be near operating range
         passed = 36.5 <= snapshot.temperature_c <= 38.5
 
         return QcRuleResult(

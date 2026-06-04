@@ -27,25 +27,25 @@ class SensorModel:
         self.temperature_c = self._move_toward(self.temperature_c, 25.0, 0.12)
         self.pressure_psi = self._move_toward(self.pressure_psi, 0.1, 0.08)
         self.current_ma = self._move_toward(self.current_ma, 125.0, 2.0)
-        return self._snapshot(elapsed_seconds)
+        return self._snapshot(elapsed_seconds, assay_phase)
 
     def update_warmup(self, elapsed_seconds: int, assay_phase: str = "WARMUP") -> SensorSnapshot:
-        self.temperature_c = self._move_toward(self.temperature_c, 37.0, 0.45)
+        self.temperature_c = self._move_toward(self.temperature_c, 37.0, 2.4)
         self.pressure_psi = self._move_toward(self.pressure_psi, 0.8, 0.12)
         self.current_ma = self._move_toward(self.current_ma, 180.0, 4.0)
-        return self._snapshot(elapsed_seconds)
+        return self._snapshot(elapsed_seconds, assay_phase)
 
     def update_run(self, elapsed_seconds: int, assay_phase: str = "RUNNING") -> SensorSnapshot:
         self.temperature_c = self._move_toward(self.temperature_c, 37.2, 0.22)
         self.pressure_psi = self._move_toward(self.pressure_psi, 1.45, 0.16)
         self.current_ma = self._move_toward(self.current_ma, 235.0, 5.0)
-        return self._snapshot(elapsed_seconds)
+        return self._snapshot(elapsed_seconds, assay_phase)
 
     def update_complete(self, elapsed_seconds: int, assay_phase: str = "COMPLETE") -> SensorSnapshot:
         self.temperature_c = self._move_toward(self.temperature_c, 33.0, 0.2)
         self.pressure_psi = self._move_toward(self.pressure_psi, 0.35, 0.12)
         self.current_ma = self._move_toward(self.current_ma, 145.0, 3.0)
-        return self._snapshot(elapsed_seconds)
+        return self._snapshot(elapsed_seconds, assay_phase)
 
     # adds random values so the dashboard feels alive
     def _snapshot(self, elapsed_seconds: int, assay_phase: str = "IDLE") -> SensorSnapshot:
